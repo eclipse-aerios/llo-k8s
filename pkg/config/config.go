@@ -14,7 +14,7 @@ import (
 )
 
 type Config struct {
-	aeriosShimUrl            string
+	AeriosShimUrl            string
 	ContextBroker            *ContextBrokerConfig
 	Domain                   string
 	Iota                     *IotaConfig
@@ -81,7 +81,7 @@ func (c *Config) String() (configString string) {
 	configString = "-> Global LLO Operator K8s configuration:\n" //+
 	// "   -> AuthTokenMode: %s\n", c.AuthTokenMode)
 	if c.ContextBroker.TokenMode == aerosauth.ModeShim || c.PortalNotifications.TokenMode == aerosauth.ModeShim {
-		configString += fmt.Sprintf("   -> Shim URL: %s\n", c.aeriosShimUrl)
+		configString += fmt.Sprintf("   -> Shim URL: %s\n", c.AeriosShimUrl)
 	}
 	if c.ContextBroker.TokenMode == aerosauth.ModeKeycloak || c.PortalNotifications.TokenMode == aerosauth.ModeKeycloak {
 		configString += fmt.Sprintf(
@@ -194,10 +194,10 @@ func Load() (*Config, error) {
 		namespace = "default"
 	}
 
-	aeriosShimUrl := os.Getenv("AERIOS_SHIM_URL")
+	AeriosShimUrl := os.Getenv("AERIOS_SHIM_URL")
 
 	return &Config{
-		aeriosShimUrl: aeriosShimUrl,
+		AeriosShimUrl: AeriosShimUrl,
 		ContextBroker: &ContextBrokerConfig{
 			HealthUrl:         os.Getenv("DOMAIN_CB_HEALTH_URL"),
 			HealthcheckMode:   os.Getenv("CB_HEALTH_CHECK_MODE"),

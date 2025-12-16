@@ -87,7 +87,7 @@ func main() {
 	setupLog.Info("Initializing Context Broker client...")
 	var cbAuthSvc *aerosauth.AuthSvc
 	if globalConfig.ContextBroker.TokenMode == aerosauth.ModeShim {
-		cbAuthSvc = aerosauth.NewShimAuthSvc(aerosauth.ServiceContextBroker, globalConfig.aeriosShimUrl)
+		cbAuthSvc = aerosauth.NewShimAuthSvc(aerosauth.ServiceContextBroker, globalConfig.AeriosShimUrl)
 	} else {
 		cbKeycloakConfig := &aerosauth.KeycloakConfig{
 			Realm:             globalConfig.Keycloak.Realm,
@@ -168,7 +168,7 @@ func main() {
 	// Create Portal notifications Auth Service
 	var portalAuthSvc *aerosauth.AuthSvc
 	if globalConfig.PortalNotifications.TokenMode == aerosauth.ModeShim {
-		portalAuthSvc = aerosauth.NewShimAuthSvc(aerosauth.ServicePortalNotifications, globalConfig.aeriosShimUrl)
+		portalAuthSvc = aerosauth.NewShimAuthSvc(aerosauth.ServicePortalNotifications, globalConfig.AeriosShimUrl)
 	} else {
 		portalKeycloakConfig := &aerosauth.KeycloakConfig{
 			Realm:             globalConfig.Keycloak.Realm,
