@@ -1,0 +1,4 @@
+## Append samples of your project ##
+resources:
+- llo_v1alpha1_servicecomponentk8s.yaml
+#+kubebuilder:scaffold:manifestskustomizesamples

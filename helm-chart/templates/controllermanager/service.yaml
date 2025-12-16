@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "controllermanager.fullname" . }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "controllermanager.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.controllermanager.service.type }}
+  ports:
+    - name: https
+      port: 8443
+      targetPort: https
+      protocol: TCP
+      {{- if and (or (eq .Values.controllermanager.service.type "NodePort") (eq .Values.controllermanager.service.type "LoadBalancer")) (not (empty .Values.controllermanager.service.ports.https.nodePort)) }}
+      nodePort: {{ .Values.controllermanager.service.ports.https.nodePort }}
+      {{- end }}
+  selector:
+    {{- include "controllermanager.selectorLabels" . | nindent 4 }}

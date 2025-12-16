@@ -1,0 +1,15 @@
+# This Helm chart has been generated using the ravaga Helm chart generator (https://github.com/ravaga/helm-chart-generator)
+apiVersion: v2
+name: llo-k8s
+description: A Helm chart for the Operator of the Eclipse aeriOS LLO K8s
+type: application
+version: 1.1.0
+appVersion: "1.4.1"
+keywords:
+  - ravaga-helm-chart-generator
+  - aeriOS
+  - LLO
+  - K8s
+  - orchestration
+  - operator
+

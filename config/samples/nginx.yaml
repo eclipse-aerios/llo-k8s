@@ -1,0 +1,21 @@
+apiVersion: llo.aeros-project.eu/v1alpha1
+kind: ServiceComponentK8s
+metadata:
+  labels:
+    app.kubernetes.io/name: component-nginx-of-the-service-123456789d
+    app.kubernetes.io/instance: Service_123456789d_Component_nginx
+    app.kubernetes.io/part-of: Service_123456789d
+    app.kubernetes.io/managed-by: aeros-project.eu
+    app.kubernetes.io/created-by: LowLevelOrchestrator_CloudFerro_Kubernetes
+  name: aeros-service-123456789d-component-nginx
+spec:
+  selectedIE:
+    id: urn:ngsi-ld:InfrastructureElement:CloudFerro:4073c6a5a93b
+    hostname: continuum-cluster-worker-1
+  image: nginx
+  exposePorts: true
+  ports:
+    - number: 80
+      protocol: TCP
+    - number: 443
+      protocol: TCP

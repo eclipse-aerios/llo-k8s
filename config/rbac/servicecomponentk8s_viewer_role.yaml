@@ -1,0 +1,27 @@
+# permissions for end users to view servicecomponentk8s.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    app.kubernetes.io/name: clusterrole
+    app.kubernetes.io/instance: servicecomponentk8s-viewer-role
+    app.kubernetes.io/component: rbac
+    app.kubernetes.io/created-by: aeros-llo-k8s
+    app.kubernetes.io/part-of: aeros-llo-k8s
+    app.kubernetes.io/managed-by: kustomize
+  name: servicecomponentk8s-viewer-role
+rules:
+- apiGroups:
+  - llo.aeros-project.eu
+  resources:
+  - servicecomponentk8s
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - llo.aeros-project.eu
+  resources:
+  - servicecomponentk8s/status
+  verbs:
+  - get

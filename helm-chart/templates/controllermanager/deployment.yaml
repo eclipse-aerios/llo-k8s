@@ -1,0 +1,142 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "controllermanager.fullname" . }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "controllermanager.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.controllermanager.autoscaling.enabled }}
+  replicas: {{ .Values.controllermanager.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "controllermanager.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: controllermanager
+      labels:
+        {{- include "controllermanager.labels" . | nindent 8 }}
+    spec:
+      {{- with .Values.controllermanager.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.chartNodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if not .Values.chartNodeSelector }}
+        {{- with .Values.controllermanager.nodeSelector }}
+      nodeSelector:
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- with .Values.controllermanager.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.controllermanager.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.controllermanager.podSecurityContext | nindent 8 }}
+      serviceAccountName: {{ include "controllermanager.fullname" . }}
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: kube-rbac-proxy
+          args:
+            - --secure-listen-address=0.0.0.0:8443
+            - --upstream=http://127.0.0.1:8080/
+            - --logtostderr=true
+            - --v=0
+          image: gcr.io/kubebuilder/kube-rbac-proxy:v0.14.1
+          ports:
+            - containerPort: 8443
+              name: https
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.controllermanager.kubeRbacProxy.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.controllermanager.kubeRbacProxy.securityContext | nindent 12 }}
+        - name: controllermanager
+          args:
+            - --health-probe-bind-address=:8081
+            - --metrics-bind-address=127.0.0.1:8080
+            - --leader-elect
+          command:
+            - /manager
+          env:
+          {{- with .Values.controllermanager.envVars }}
+            - name: APP_ENV
+              value: {{ .appEnv | quote }}
+            - name: AERIOS_SHIM_URL
+              value: {{ .aeriosShimUrl | quote }}
+            {{- with .contextBroker }}
+            - name: CB_URL
+              value: {{ .url | quote }}
+            - name: CB_HEALTH_CHECK_MODE
+              value: {{ .healthcheckMode | quote }}
+            - name: CB_AUTH_MODE
+              value: {{ .authMode | quote }}
+              {{- if eq .authMode "keycloak" }}
+            - name: CB_OAUTH_CLIENT_ID
+              value: {{ .oauthClientId | quote }}
+            - name: CB_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "controllermanager.fullname" . }}-keycloak-clients-secret
+                  key: context-broker
+              {{- end }}
+            {{- end }}
+            - name: IOTA
+              value: {{ .iota | quote }}
+            - name: IOTA_API_URL
+              value: {{ .iotaApiUrl | quote }}
+            - name: KEYCLOAK_URL
+              value: {{ .keycloakUrl | quote }}
+            - name: KEYCLOAK_REALM
+              value: {{ .keycloakRealm | quote }}
+            {{- with .managementPortal }}
+            - name: MANAGEMENT_PORTAL_NOTIFICATIONS
+              value: {{ .notifications | quote }}
+            - name: MANAGEMENT_PORTAL_NOTIFICATIONS_URL
+              value: {{ .notificationsUrl | quote }}
+            - name: MANAGEMENT_PORTAL_AUTH_MODE
+              value: {{ .authMode | quote }}
+            {{- if eq .authMode "keycloak" }}
+            - name: MANAGEMENT_PORTAL_CLIENT_ID
+              value: {{ .oauthClientId | quote }}
+            - name: MANAGEMENT_PORTAL_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "controllermanager.fullname" . }}-keycloak-clients-secret
+                  key: context-broker
+            {{- end }}
+            {{- end }}
+            - name: RESOURCES_NAMESPACE
+              value: {{ .resourcesNamespace | quote }}
+            - name: TLS_CERTIFICATE_VALIDATION
+              value: {{ .tlsCertificateValidation | quote }}
+          {{- end }}
+          image: "{{ .Values.controllermanager.image.repository }}:{{ .Values.controllermanager.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.controllermanager.image.pullPolicy }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.controllermanager.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.controllermanager.securityContext | nindent 12 }}
+          

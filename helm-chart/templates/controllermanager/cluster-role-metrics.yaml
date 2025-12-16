@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "controllermanager.fullname" . }}-metrics-reader
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "controllermanager.labels" . | nindent 4 }}
+rules:
+  - nonResourceURLs:
+      - /metrics
+    verbs:
+      - get
