@@ -2,7 +2,7 @@ package aerosauth
 
 import "time"
 
-const KeycloakRealmPath = "/auth/realms/"
+const KeycloakRealmPath = "/realms/"
 const KeycloakTokenPath = "/protocol/openid-connect/token"
 const KeycloakTokenValidationPath = "/protocol/openid-connect/userinfo"
 
