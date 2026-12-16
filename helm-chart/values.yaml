@@ -62,7 +62,7 @@ controllermanager:
 
   envVars:
     appEnv: production
-    aeriosShimUrl: http://aeros-k8s-shim-service.default.svc.cluster.local:8085
+    aeriosShimUrl: http://aerios-k8s-shim-service.default.svc.cluster.local:8085
     contextBroker:
       url: http://orion-ld-broker.default.svc.cluster.local:1026
       healthcheckMode: endpoint
